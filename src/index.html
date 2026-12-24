@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DenisProTarget's Browser</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <header class="chrome">
+    <div class="tabbar">
+      <button id="homeTab" class="home-tab" title="Все аккаунты">Аккаунты</button>
+      <div id="tabs" class="tabs"></div>
+      <button id="newTab" class="new-tab" title="Добавить аккаунт" aria-label="Добавить аккаунт"><span aria-hidden="true"></span></button>
+    </div>
+    <div id="browserBar" class="browser-bar" hidden>
+      <button id="back" class="icon-button" title="Назад">←</button>
+      <button id="forward" class="icon-button" title="Вперёд">→</button>
+      <button id="reload" class="icon-button" title="Обновить">↻</button>
+      <button id="facebook" class="facebook-button" title="Главная Facebook">f</button>
+      <form id="addressForm" class="address"><input id="address" aria-label="Адрес страницы" autocomplete="off" spellcheck="false"></form>
+    </div>
+  </header>
+  <main id="dashboard">
+    <div class="heading">
+      <h1>Аккаунты</h1>
+      <div class="actions">
+        <label class="search"><input id="search" placeholder="Поиск аккаунта" aria-label="Поиск аккаунта"></label>
+        <button id="addProfile" class="primary">+ Добавить аккаунт</button>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+  </main>
+  <dialog id="profileDialog">
+    <form id="profileForm">
+      <h2 id="dialogTitle">Новый аккаунт</h2>
+      <label for="profileName">Название аккаунта</label>
+      <input id="profileName" placeholder="Название" maxlength="80" required>
+      <p id="formError" class="form-error" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancel">Отмена</button><button type="submit" class="primary" id="submitProfile">Создать и открыть</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

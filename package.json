@@ -1,0 +1,27 @@
+{
+  "name": "facebook-browser",
+  "version": "1.0.0",
+  "description": "Desktop workspace for independent Facebook sessions",
+  "author": "Facebook Workspace",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:mac": "electron-builder --mac --x64 --arm64 --publish never",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.sessiondesk.facebook",
+    "productName": "DenisProTarget's Browser",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": "nsis", "artifactName": "DenisProTarget-Browser-${version}-Windows-${arch}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true },
+    "mac": { "target": "dmg", "category": "public.app-category.productivity", "artifactName": "DenisProTarget-Browser-${version}-macOS-${arch}.${ext}" }
+  }
+}

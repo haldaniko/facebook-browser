@@ -1,0 +1,69 @@
+* { box-sizing: border-box; }
+:root { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; color: #242831; background: #f7f8fa; font-size: 14px; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; }
+button, input { font: inherit; }
+button { cursor: pointer; border: 0; transition: background .15s, color .15s, border-color .15s; }
+button:focus-visible, input:focus-visible, .card:focus-visible { outline: 2px solid #4169e1; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.chrome { background: #eef0f4; flex: 0 0 auto; border-bottom: 1px solid #dfe2e7; }
+.tabbar { height: 49px; display: flex; align-items: center; gap: 5px; padding: 0 12px; }
+.home-tab, .tab { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid transparent; background: transparent; color: #666f7d; border-radius: 8px; white-space: nowrap; flex-shrink: 0; transition: background .15s, color .15s, border-color .15s, box-shadow .15s; }
+.home-tab:hover, .tab:hover { background: #e3e7ed; color: #343c4a; }
+.home-tab.active, .tab.active { background: #fff; color: #242831; border-color: #dce1e8; box-shadow: 0 1px 3px #25354f12; }
+.home-tab.active { color: #365ee8; }
+.tabs { display: flex; align-items: center; gap: 5px; padding: 3px 1px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 0 1 auto; min-width: 0; }
+.tab { padding: 0 7px 0 9px; max-width: 210px; cursor: pointer; }
+.tab-name { overflow: hidden; text-overflow: ellipsis; }
+.tab-dot { width: 19px; height: 19px; color: #fff; border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.tab-close { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 5px; background: transparent; color: #818a98; font-size: 16px; line-height: 1; padding: 0; flex-shrink: 0; }
+.tab-close:hover { background: #e7eaf0; color: #343c4a; }
+.new-tab { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid #dce1e8; border-radius: 8px; background: #f7f8fa; color: #657185; flex-shrink: 0; }
+.new-tab:hover { background: #fff; border-color: #a7b5ee; color: #365ee8; }
+.new-tab span { position: relative; width: 14px; height: 14px; }
+.new-tab span::before, .new-tab span::after { content: ''; position: absolute; background: currentColor; border-radius: 2px; }
+.new-tab span::before { width: 14px; height: 2px; top: 6px; left: 0; }
+.new-tab span::after { width: 2px; height: 14px; left: 6px; top: 0; }
+.icon-button { border-radius: 7px; background: transparent; color: #69717e; width: 36px; height: 36px; font-size: 22px; line-height: 1; flex-shrink: 0; }
+.icon-button:hover { background: #e9ebef; color: #242831; }
+.icon-button:disabled { opacity: .35; cursor: default; }
+.browser-bar { height: 62px; display: flex; align-items: center; padding: 0 12px; gap: 5px; background: #fff; }
+.facebook-button { background: #1769e8; color: #fff; width: 28px; height: 28px; margin: 0 7px; border-radius: 6px; font-size: 24px; font-weight: 700; }
+.address { display: flex; flex: 1; background: #eef0f3; border-radius: 7px; padding: 9px 13px; overflow: hidden; }
+.address input { width: 100%; background: transparent; border: 0; color: #242831; outline: 0; min-width: 0; }
+
+#dashboard { flex: 1; min-height: 0; overflow: auto; padding: 32px 36px; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.5px; }
+.actions { display: flex; align-items: center; gap: 10px; }
+.primary { display: inline-flex; align-items: center; justify-content: center; padding: 10px 15px; background: #365ee8; color: #fff; border-radius: 7px; font-weight: 600; white-space: nowrap; }
+.primary:hover { background: #2b4fd0; }
+.primary:disabled { opacity: .6; cursor: default; }
+.search { display: flex; align-items: center; padding: 9px 12px; background: #fff; border: 1px solid #e0e2e7; border-radius: 7px; }
+.search input { background: transparent; border: 0; outline: 0; width: 170px; color: #242831; }
+.search:focus-within { border-color: #4169e1; }
+.search input::placeholder { color: #9298a2; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 12px; }
+.card { min-height: 74px; padding: 15px; background: #fff; border: 1px solid #e0e2e7; border-radius: 9px; display: flex; align-items: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.card:hover { border-color: #a7b5ee; background: #fcfcff; }
+.card-head { display: flex; align-items: center; gap: 10px; width: 100%; }
+.avatar { width: 36px; height: 36px; border-radius: 8px; color: #fff; font-weight: 600; font-size: 16px; display: grid; place-items: center; flex-shrink: 0; }
+.card-title { min-width: 0; flex: 1; display: flex; align-items: center; gap: 7px; }
+.card-title strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.open-indicator { width: 7px; height: 7px; border-radius: 50%; background: #2eae82; flex-shrink: 0; }
+.card-tools { display: flex; gap: 2px; }
+.card-tools button { background: transparent; color: #8b929e; font-size: 17px; width: 27px; height: 29px; padding: 0; border-radius: 5px; }
+.card-tools button:hover { background: #edf0f4; color: #242831; }
+.empty { color: #818894; margin: 8px 0; }
+
+dialog { width: min(390px, 90vw); border: 1px solid #e0e2e7; border-radius: 11px; padding: 24px; color: #242831; box-shadow: 0 12px 48px #17233c25; }
+dialog::backdrop { background: #17233c55; }
+dialog h2 { font-size: 21px; font-weight: 600; margin: 0; letter-spacing: -.3px; }
+dialog label { display: block; font-size: 13px; font-weight: 500; margin: 20px 0 7px; }
+dialog input { width: 100%; padding: 10px; border: 1px solid #dfe2e7; border-radius: 7px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+.secondary { background: #edf0f3; color: #454b56; border-radius: 7px; padding: 10px 15px; }
+.secondary:hover { background: #e4e7ec; }
+.form-error { color: #b73545; font-size: 13px; }
+#toast { position: fixed; bottom: 20px; right: 24px; background: #26354d; color: #fff; padding: 12px 16px; border-radius: 8px; z-index: 20; }
+@media (max-width: 900px) { #dashboard { padding: 24px; } .search input { width: 135px; } }
