@@ -12,7 +12,7 @@ jobs:
           - os: windows-latest
             command: dist:win
             artifact: Windows
-          - os: macos-latest
+          - os: macos-15-intel
             command: dist:mac
             artifact: macOS
     runs-on: ${{ matrix.os }}
