@@ -48,7 +48,7 @@ mounted=false
 executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
 binary="$app/Contents/MacOS/$executable"
 [[ -x "$binary" ]] || { echo 'Packaged executable missing or not executable' >&2; exit 1; }
-lipo -verify_arch "$native_arch" "$binary"
+lipo "$binary" -verify_arch "$native_arch"
 codesign --verify --deep --strict --verbose=2 "$app"
 codesign --display --verbose=4 "$app"
 
