@@ -9,7 +9,19 @@ case "$arch" in
   x64) native_arch=x86_64 ;;
   *) echo "Unsupported architecture: $arch" >&2; exit 1 ;;
 esac
-[[ $(uname -m) == "$native_arch" ]] || { echo 'Runner architecture mismatch' >&2; exit 1; }
+mode=${3:-native}
+case "$mode" in
+  native)
+    [[ $(uname -m) == "$native_arch" ]] || { echo 'Runner architecture mismatch' >&2; exit 1; }
+    ;;
+  cross-test)
+    [[ "$distribution" == false && "$arch" == arm64 && $(uname -m) == x86_64 ]] || {
+      echo 'Cross-test is limited to ad-hoc ARM64 packages on Intel runners' >&2
+      exit 1
+    }
+    ;;
+  *) echo "Unsupported verification mode: $mode" >&2; exit 1 ;;
+esac
 
 dmgs=(dist/*-macOS-"$arch".dmg)
 [[ ${#dmgs[@]} -eq 1 ]] || { echo 'Expected exactly one DMG for this architecture' >&2; exit 1; }
@@ -59,6 +71,12 @@ if [[ "$distribution" == true ]]; then
   else
     spctl --assess --type execute --verbose=4 "$app"
   fi
+fi
+
+if [[ "$mode" == cross-test ]]; then
+  (cd dist && shasum -a 256 "$(basename "$dmg")" > "$(basename "$dmg").sha256")
+  echo "::warning::ARM64 cross-test artifact: DMG, signature, and architecture verified, but native launch is NOT verified."
+  exit 0
 fi
 
 # Launch the exact app copied from the installer with an empty isolated profile.

@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-26
+          - os: macos-15
             arch: arm64
           - os: macos-15-intel
             arch: x64
@@ -76,6 +76,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: DenisProTarget-Browser-macOS-${{ matrix.arch }}-${{ env.MAC_DISTRIBUTION == 'true' && 'signed' || 'test' }}
+          path: |
+            dist/*.dmg
+            dist/*.dmg.sha256
+          if-no-files-found: error
+
+  macos-arm64-cross-test:
+    # Separate diagnostic artifact when native Apple Silicon runners are unavailable.
+    # This never replaces the native launch test or a notarized distribution build.
+    if: github.event_name == 'workflow_dispatch' && inputs.macos_distribution != true
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Cross-build ad-hoc signed arm64 test installer
+        run: npm run dist:mac:arm64 -- -c.mac.identity=- -c.forceCodeSigning=true -c.mac.notarize=false
+      - name: Verify DMG, signature and architecture only (no launch on Intel)
+        shell: bash
+        run: bash scripts/verify-macos.sh arm64 false cross-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DenisProTarget-Browser-macOS-arm64-cross-test-no-launch
           path: |
             dist/*.dmg
             dist/*.dmg.sha256

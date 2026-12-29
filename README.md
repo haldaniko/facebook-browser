@@ -26,9 +26,10 @@ npm run dist:win
 
 ### macOS (Intel и Apple Silicon)
 
-На GitHub откройте Actions → Build installers → Run workflow. ARM64 собирается на нативном Apple Silicon с macOS 26, x64 — на Intel. Скачивайте подходящий архив; для M1–M4 нужен файл `DenisProTarget-Browser-1.0.1-macOS-arm64.dmg`.
+На GitHub откройте Actions → Build installers → Run workflow. ARM64 собирается на нативном Apple Silicon с macOS 15, x64 — на Intel. Скачивайте подходящий архив; для M1–M4 нужен файл `DenisProTarget-Browser-1.0.1-macOS-arm64.dmg`.
 
 - Обычный ручной запуск workflow создаёт **test**-артефакты с ad-hoc подписью. Они проверяются на GitHub, но не нотариализированы Apple и не предназначены для распространения.
+- Если GitHub не выделил раннер Apple Silicon, отдельный артефакт `arm64-cross-test-no-launch` собирается на Intel. Целостность DMG, подпись и архитектура ARM64 проверяются, но запуск НЕ проверен. Артефакт предназначен только для диагностической проверки.
 - Для полноценного установщика для коллег включите `macos_distribution` при запуске workflow. Пуш тега `v*` также требует полноценной подписи.
 - В Settings → Secrets and variables → Actions добавьте следующие Repository secrets: `MAC_CSC_LINK` (экспортированный сертификат Developer ID Application в формате P12, закодированный base64), `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`. Требуется сертификат Apple Developer ID. Не храните эти данные в репозитории и не передавайте их в чате.
 - Сборка для распространения не публикуется без подписи, проверки нотариализации и проверки запуска. Артефакты с суффиксом `signed` предназначены для пользователей. Проверка выполняется по приложению, скопированному из DMG, на чистом профиле. SHA-256 лежит рядом с DMG.
