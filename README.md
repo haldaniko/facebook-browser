@@ -24,16 +24,31 @@ npm ci
 npm run dist:win
 ```
 
-На macOS:
+### macOS (Intel и Apple Silicon)
 
+На GitHub откройте Actions → Build installers → Run workflow. ARM64 собирается на нативном Apple Silicon с macOS 26, x64 — на Intel. Скачивайте подходящий архив; для M1–M4 нужен файл `DenisProTarget-Browser-1.0.1-macOS-arm64.dmg`.
+
+- Обычный ручной запуск workflow создаёт **test**-артефакты с ad-hoc подписью. Они проверяются на GitHub, но не нотариализированы Apple и не предназначены для распространения.
+- Для полноценного установщика для коллег включите `macos_distribution` при запуске workflow. Пуш тега `v*` также требует полноценной подписи.
+- В Settings → Secrets and variables → Actions добавьте следующие Repository secrets: `MAC_CSC_LINK` (экспортированный сертификат Developer ID Application в формате P12, закодированный base64), `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`. Требуется сертификат Apple Developer ID. Не храните эти данные в репозитории и не передавайте их в чате.
+- Сборка для распространения не публикуется без подписи, проверки нотариализации и проверки запуска. Артефакты с суффиксом `signed` предназначены для пользователей. Проверка выполняется по приложению, скопированному из DMG, на чистом профиле. SHA-256 лежит рядом с DMG.
+
+Для локальной разработки на Mac с соответствующей архитектурой можно собрать тестовый DMG:
 ```sh
 npm ci
-npm run dist:mac
+npm run dist:mac:arm64 -- -c.mac.identity=- -c.mac.notarize=false
+# Для Intel используйте dist:mac:x64 вместо dist:mac:arm64.
 ```
 
-Сборки появятся в `dist/`: Windows x64 — NSIS (.exe), macOS — DMG для Intel и Apple Silicon. Для обеих платформ можно запустить workflow **Build installers** в GitHub Actions вручную (вкладка Actions), либо создать тег версии вида `v1.0.0`. Установщики будут доступны как артефакты сборки.
+Для установки подписанного DMG откройте его, перетащите приложение в Applications и запустите оттуда. Если Finder не запускает сборку, проверьте подпись и архитектуру (команды ничего не изменяют):
+```sh
+APP="/Applications/DenisProTarget's Browser.app"
+codesign --verify --deep --strict --verbose=4 "$APP"
+spctl --assess --type execute --verbose=4 "$APP"
+file "$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")"
+```
 
-Для публичного распространения установщики следует подписать сертификатами разработчика. В текущей конфигурации код подписания и нотариализации не настроен, поэтому операционная система может показать предупреждение.
+Не отключайте Gatekeeper и не удаляйте атрибут карантина: для передачи приложения используйте подписанный и нотариализированный установщик.
 
 ## Данные
 

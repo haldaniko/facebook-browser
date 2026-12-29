@@ -1,21 +1,17 @@
 name: Build installers
 on:
   workflow_dispatch:
+    inputs:
+      macos_distribution:
+        description: 'Sign with Developer ID and notarize for distribution (requires Apple secrets)'
+        type: boolean
+        default: false
   push:
     tags: ['v*']
+
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            command: dist:win
-            artifact: Windows
-          - os: macos-15-intel
-            command: dist:mac
-            artifact: macOS
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,13 +20,63 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm run ${{ matrix.command }}
+      - run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
-          name: DenisProTarget-Browser-${{ matrix.artifact }}
+          name: DenisProTarget-Browser-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    env:
+      MAC_DISTRIBUTION: ${{ github.event_name == 'push' || inputs.macos_distribution == true }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build Developer ID signed and notarized installer
+        if: env.MAC_DISTRIBUTION == 'true'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for secret in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            if [[ -z "${!secret}" ]]; then
+              echo "::error::Missing required macOS distribution secret: $secret"
+              exit 1
+            fi
+          done
+          npm run dist:mac:${{ matrix.arch }} -- -c.forceCodeSigning=true -c.mac.notarize=true
+      - name: Build ad-hoc signed CI test installer (not for distribution)
+        if: env.MAC_DISTRIBUTION != 'true'
+        shell: bash
+        run: npm run dist:mac:${{ matrix.arch }} -- -c.mac.identity=- -c.forceCodeSigning=true -c.mac.notarize=false
+      - name: Verify published installer and launch packaged app
+        shell: bash
+        run: bash scripts/verify-macos.sh '${{ matrix.arch }}' "$MAC_DISTRIBUTION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DenisProTarget-Browser-macOS-${{ matrix.arch }}-${{ env.MAC_DISTRIBUTION == 'true' && 'signed' || 'test' }}
           path: |
-            dist/*.exe
             dist/*.dmg
+            dist/*.dmg.sha256
           if-no-files-found: error
